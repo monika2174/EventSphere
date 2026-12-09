@@ -1,0 +1,210 @@
+
+{% extends 'events/base.html' %}
+
+{% block title %}Organizer Analytics | EventSphere{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="mb-4">
+        <h1 class="fw-bold">Analytics Dashboard</h1>
+        <p class="text-muted">
+            Track your events, bookings and ticket performance.
+        </p>
+    </div>
+
+    <!-- OVERALL STATISTICS -->
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Total Events</p>
+                    <h2 class="fw-bold text-primary">
+                        {{ total_events }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Total Bookings</p>
+                    <h2 class="fw-bold text-primary">
+                        {{ stats.total_bookings|default:0 }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Confirmed Bookings</p>
+                    <h2 class="fw-bold text-success">
+                        {{ stats.confirmed_bookings|default:0 }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Pending Bookings</p>
+                    <h2 class="fw-bold text-warning">
+                        {{ stats.pending_bookings|default:0 }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Cancelled Bookings</p>
+                    <h2 class="fw-bold text-danger">
+                        {{ stats.cancelled_bookings|default:0 }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Rejected Bookings</p>
+                    <h2 class="fw-bold text-secondary">
+                        {{ stats.rejected_bookings|default:0 }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Tickets Booked</p>
+                    <h2 class="fw-bold text-info">
+                        {{ stats.tickets_booked|default:0 }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Booking Value</p>
+                    <h2 class="fw-bold text-success">
+                        ₹{{ stats.booking_value|default:0 }}
+                    </h2>
+                    <small class="text-muted">
+                        Pending + confirmed bookings
+                    </small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- EVENT-WISE ANALYTICS -->
+
+    <div class="mb-4">
+        <h3 class="fw-bold">Event-wise Performance</h3>
+        <p class="text-muted">
+            Booking statistics for each of your events.
+        </p>
+    </div>
+
+    {% if events %}
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Event Name</th>
+                        <th>Total Bookings</th>
+                        <th>Confirmed</th>
+                        <th>Pending</th>
+                        <th>Cancelled</th>
+                        <th>Rejected</th>
+                        <th>Tickets</th>
+                        <th>Booking Value</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for event in events %}
+
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ event.title }}
+                            </td>
+
+                            <td>{{ event.total_bookings }}</td>
+
+                            <td class="text-success fw-bold">
+                                {{ event.confirmed_bookings }}
+                            </td>
+
+                            <td class="text-warning fw-bold">
+                                {{ event.pending_bookings }}
+                            </td>
+
+                            <td class="text-danger fw-bold">
+                                {{ event.cancelled_bookings }}
+                            </td>
+
+                            <td>{{ event.rejected_bookings }}</td>
+
+                            <td>
+                                {{ event.tickets_booked|default:0 }}
+                            </td>
+
+                            <td class="fw-bold text-primary">
+                                ₹{{ event.booking_value|default:0 }}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+            <h4 class="fw-bold">No Events Available</h4>
+            <p class="text-muted">
+                Create your first event to see analytics.
+            </p>
+
+            <div>
+                <a href="{% url 'events:create_event' %}"
+                   class="btn btn-primary rounded-pill px-4">
+                    Create Event
+                </a>
+            </div>
+        </div>
+
+    {% endif %}
+
+    <div class="alert alert-info mt-4">
+        <strong>Note:</strong>
+        Booking value represents pending and confirmed booking amounts.
+        It does not represent actual payments received.
+    </div>
+
+</section>
+
+{% endblock %}

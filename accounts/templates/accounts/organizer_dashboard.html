@@ -1,0 +1,51 @@
+
+{% extends 'events/base.html' %}
+
+{% block title %}Organizer Dashboard | EventSphere{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <h2 class="fw-bold">Organizer Dashboard</h2>
+    <p class="text-muted">
+        Welcome, {{ user.first_name|default:user.username }}!
+    </p>
+
+    <div class="row g-4 mt-3">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-4 h-100">
+                <h4>Create Event</h4>
+                <p>Create and publish a new event on EventSphere.</p>
+                <a href="{% url 'events:create_event' %}"
+                   class="btn btn-primary">
+                    Create Event
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-4 h-100">
+                <h4>My Events</h4>
+                <p>View and manage all the events you have created.</p>
+                <a href="{% url 'events:my_events' %}"
+                   class="btn btn-outline-primary">
+                    View My Events
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-4 h-100">
+                <h4>Explore Events</h4>
+                <p>Explore upcoming events listed on the platform.</p>
+                <a href="{% url 'events:home' %}"
+                   class="btn btn-outline-primary">
+                    Explore Events
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

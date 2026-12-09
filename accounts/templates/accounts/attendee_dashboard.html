@@ -1,0 +1,29 @@
+{% extends 'events/base.html' %}
+
+{% block title %}Attendee Dashboard | EventSphere{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2 class="fw-bold">Attendee Dashboard</h2>
+
+    <p class="text-muted">
+        Welcome, {{ user.first_name|default:user.username }}!
+    </p>
+
+    <div class="card shadow-sm p-4 mt-4">
+        <h4>Discover Events</h4>
+
+        <p>
+            Explore upcoming events and book your tickets.
+        </p>
+
+        <a href="{% url 'events:home' %}" class="btn btn-primary">
+            Explore Events
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

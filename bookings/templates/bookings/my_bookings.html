@@ -1,0 +1,148 @@
+
+{% extends 'events/base.html' %}
+
+{% block title %}My Bookings | EventSphere{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="mb-4">
+        <h1 class="fw-bold">My Bookings</h1>
+        <p class="text-muted">
+            View and manage all your event ticket bookings.
+        </p>
+    </div>
+
+    {% if bookings %}
+
+        <div class="row g-4">
+
+            {% for booking in bookings %}
+
+                <div class="col-lg-6">
+
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+
+                        <div class="card-body p-4">
+
+                            <span class="badge bg-primary mb-3">
+                                {{ booking.event.category.name }}
+                            </span>
+
+                            <h4 class="fw-bold">
+                                {{ booking.event.title }}
+                            </h4>
+
+                            <p class="text-muted mb-3">
+                                {{ booking.event.venue }}
+                            </p>
+
+                            <hr>
+
+                            <p>
+                                <strong>Booking Reference:</strong><br>
+                                <small>{{ booking.booking_reference }}</small>
+                            </p>
+
+                            <p>
+                                <strong>Event Date:</strong>
+                                {{ booking.event.event_date }}
+                            </p>
+
+                            <p>
+                                <strong>Tickets:</strong>
+                                {{ booking.ticket_quantity }}
+                            </p>
+
+                            <p>
+                                <strong>Total Amount:</strong>
+                                <span class="text-primary fw-bold">
+                                    ₹{{ booking.total_amount }}
+                                </span>
+                            </p>
+
+                            <p>
+                                <strong>Booking Status:</strong>
+
+                                {% if booking.booking_status == 'confirmed' %}
+                                    <span class="badge bg-success">
+                                        Confirmed
+                                    </span>
+                                {% elif booking.booking_status == 'cancelled' %}
+                                    <span class="badge bg-danger">
+                                        Cancelled
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+                                {% endif %}
+                            </p>
+
+                            <p>
+                                <strong>Payment Status:</strong>
+                                {{ booking.get_payment_status_display }}
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+
+                                <a href="{% url 'events:event_detail' booking.event.slug %}"
+                                   class="btn btn-outline-primary">
+                                    View Event
+                                </a>
+
+                                {% if booking.booking_status != 'cancelled' %}
+
+                                    <form method="POST"
+                                          action="{% url 'bookings:cancel_booking' booking.booking_reference %}"
+                                          onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-outline-danger">
+                                            Cancel Booking
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+
+            <h3 class="fw-bold">No Bookings Yet</h3>
+
+            <p class="text-muted">
+                You haven't booked any events yet.
+                Explore events and book your tickets!
+            </p>
+
+            <div>
+                <a href="{% url 'events:home' %}"
+                   class="btn btn-primary rounded-pill px-4">
+                    Explore Events
+                </a>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

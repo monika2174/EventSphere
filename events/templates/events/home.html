@@ -1,0 +1,164 @@
+
+{% extends 'events/base.html' %}
+
+{% block title %}Home | EventSphere{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Discover Events That Inspire You</h1>
+        <p>Find exciting events, connect with people, and create unforgettable experiences.</p>
+
+        <a href="#events" class="btn btn-primary">Explore Events</a>
+    </div>
+</section>
+
+<!-- Events Section -->
+<section class="events-section" id="events">
+    <div class="container">
+
+        <h2>Upcoming Events</h2>
+        <p>Explore the latest events happening around you.</p>
+
+        <!-- Search Form -->
+        <form method="GET" action="{% url 'events:home' %}" class="event-search-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search by event name or venue..."
+                value="{{ search_query }}"
+            >
+
+            <select name="category">
+                <option value="">All Categories</option>
+
+                {% for category in categories %}
+                    <option
+                        value="{{ category.id }}"
+                        {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">Search</button>
+
+            <a href="{% url 'events:home' %}" class="btn btn-secondary">Reset</a>
+
+        </form>
+
+        <!-- Category List -->
+        <div class="category-list">
+            {% for category in categories %}
+                <a href="?category={{ category.id }}#events" class="category-link">
+                    {{ category.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- Event Cards -->
+        <div class="events-grid">
+
+            {% for event in events %}
+
+                <div class="event-card">
+
+                    {% if event.image %}
+                        <img
+                            src="{{ event.image.url }}"
+                            alt="{{ event.title }}"
+                            class="event-image"
+                        >
+                    {% endif %}
+
+                    <div class="event-card-content">
+
+                        <span class="event-category">
+                            {{ event.category.name }}
+                        </span>
+
+                        <span class="event-status">
+                            {{ event.get_status_display }}
+                        </span>
+
+                        <h3>{{ event.title }}</h3>
+
+                        <p>{{ event.description|truncatewords:20 }}</p>
+
+                        <div class="event-info">
+                            <p>
+                                <strong>Date:</strong>
+                                {{ event.event_date|date:"d M Y" }}
+                            </p>
+
+                            <p>
+                                <strong>Time:</strong>
+                                {{ event.start_time|time:"h:i A" }}
+                            </p>
+
+                            <p>
+                                <strong>Venue:</strong>
+                                {{ event.venue }}
+                            </p>
+
+                            <p>
+                                <strong>Available Capacity:</strong>
+                                {{ event.capacity }}
+                            </p>
+
+                            <p>
+                                <strong>Ticket Price:</strong>
+                                ₹{{ event.ticket_price }}
+                            </p>
+
+                            <p>
+                                <strong>Organizer:</strong>
+                                {{ event.organizer.username }}
+                            </p>
+                        </div>
+
+                        <!-- Event Details Button: Keep inside the loop -->
+                        <a
+                            href="{% url 'events:event_detail' event.slug %}"
+                            class="btn btn-primary w-100 mt-3"
+                        >
+                            View Event Details →
+                        </a>
+
+                    </div>
+                </div>
+
+            {% empty %}
+
+                <div class="empty-events">
+                    <h3>No Upcoming Events Found</h3>
+                    <p>Try changing your search or category selection.</p>
+                    <a href="{% url 'events:home' %}" class="btn btn-primary">
+                        View All Events
+                    </a>
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about-section" id="about">
+    <div class="container">
+        <h2>About EventSphere</h2>
+
+        <p>
+            EventSphere is an event management platform where users can
+            discover upcoming events, explore event details, and book
+            tickets for their favourite experiences.
+        </p>
+    </div>
+</section>
+
+{% endblock %}

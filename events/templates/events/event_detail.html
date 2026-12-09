@@ -1,0 +1,297 @@
+
+{% extends 'events/base.html' %}
+
+{% block title %}{{ event.title }} | EventSphere{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <a href="{% url 'events:home' %}"
+       class="btn btn-outline-primary mb-4">
+        ← Back to Events
+    </a>
+
+    <!-- EVENT DETAILS -->
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+
+        {% if event.image %}
+            <img
+                src="{{ event.image.url }}"
+                class="img-fluid w-100"
+                style="max-height: 400px; object-fit: cover;"
+                alt="{{ event.title }}"
+            >
+        {% endif %}
+
+        <div class="card-body p-4 p-md-5">
+
+            <span class="badge bg-primary mb-3">
+                {{ event.category.name }}
+            </span>
+
+            <h1 class="fw-bold mb-3">
+                {{ event.title }}
+            </h1>
+
+            <p class="text-muted mb-4">
+                {{ event.description }}
+            </p>
+
+            <hr>
+
+            <h4 class="fw-bold mb-3">Event Information</h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <strong>Date</strong>
+                    <p class="text-muted">{{ event.event_date }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Time</strong>
+                    <p class="text-muted">
+                        {{ event.start_time }} - {{ event.end_time }}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Venue</strong>
+                    <p class="text-muted">{{ event.venue }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Organizer</strong>
+                    <p class="text-muted">{{ event.organizer.username }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Total Capacity</strong>
+                    <p class="text-muted">{{ event.capacity }} seats</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Ticket Price</strong>
+                    <p class="text-primary fw-bold">
+                        ₹{{ event.ticket_price }}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Event Status</strong>
+                    <p class="text-muted">
+                        {{ event.get_status_display }}
+                    </p>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <!-- BOOKING SECTION -->
+
+            {% if user.is_authenticated %}
+
+                {% if user.role == 'attendee' and event.status == 'upcoming' %}
+
+                    <a href="{% url 'bookings:create_booking' event.slug %}"
+                       class="btn btn-primary btn-lg mt-3">
+                        Book Tickets
+                    </a>
+
+                {% elif user.role == 'organizer' %}
+
+                    <p class="text-muted mt-3">
+                        Organizer accounts cannot book tickets.
+                    </p>
+
+                {% endif %}
+
+            {% else %}
+
+                <a href="{% url 'accounts:login' %}"
+                   class="btn btn-primary btn-lg mt-3">
+                    Login to Book Tickets
+                </a>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- REVIEWS AND RATINGS -->
+
+    <div class="card shadow-sm border-0 rounded-4 mt-5">
+
+        <div class="card-body p-4 p-md-5">
+
+            <h2 class="fw-bold mb-3">Reviews & Ratings</h2>
+
+            <div class="mb-4">
+
+                {% if review_count > 0 %}
+
+                    <h3 class="text-warning">
+                        ★ {{ average_rating|floatformat:1 }} / 5
+                    </h3>
+
+                    <p class="text-muted">
+                        Based on {{ review_count }}
+                        review{{ review_count|pluralize }}
+                    </p>
+
+                {% else %}
+
+                    <p class="text-muted">
+                        No reviews yet. Be the first to review this event!
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <hr>
+
+            <!-- REVIEW FORM -->
+
+            {% if can_review %}
+
+                <h4 class="fw-bold mb-3">
+                    {% if existing_review %}
+                        Update Your Review
+                    {% else %}
+                        Write a Review
+                    {% endif %}
+                </h4>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Your Rating
+                        </label>
+
+                        {{ review_form.rating }}
+
+                        {% for error in review_form.rating.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Your Review
+                        </label>
+
+                        {{ review_form.comment }}
+
+                        {% for error in review_form.comment.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if existing_review %}
+                            Update Review
+                        {% else %}
+                            Submit Review
+                        {% endif %}
+                    </button>
+
+                </form>
+
+            {% elif user.is_authenticated and user.role == 'attendee' %}
+
+                {% if existing_review %}
+
+                    <p class="text-success">
+                        You have already reviewed this event.
+                    </p>
+
+                    {% if event.status != 'completed' %}
+                        <p class="text-muted">
+                            You can update your review when the event is completed.
+                        </p>
+                    {% endif %}
+
+                {% else %}
+
+                    <p class="text-muted">
+                        You can submit a review after the event is completed
+                        and your booking is confirmed.
+                    </p>
+
+                {% endif %}
+
+            {% elif not user.is_authenticated %}
+
+                <p class="text-muted">
+                    <a href="{% url 'accounts:login' %}">Login</a>
+                    to review this event.
+                </p>
+
+            {% endif %}
+
+            <hr class="my-4">
+
+            <!-- DISPLAY ALL REVIEWS -->
+
+            <h4 class="fw-bold mb-4">Attendee Reviews</h4>
+
+            {% for review in reviews %}
+
+                <div class="border rounded-3 p-3 mb-3">
+
+                    <div class="d-flex justify-content-between flex-wrap">
+
+                        <strong>
+                            {{ review.attendee.username }}
+                        </strong>
+
+                        <span class="text-warning fw-bold">
+                            ★ {{ review.rating }} / 5
+                        </span>
+
+                    </div>
+
+                    {% if review.comment %}
+                        <p class="mt-3 mb-2">
+                            {{ review.comment }}
+                        </p>
+                    {% endif %}
+
+                    <small class="text-muted">
+                        {{ review.created_at|date:"d M Y" }}
+                    </small>
+
+                    {% if user.is_authenticated and user == review.attendee %}
+                        <span class="badge bg-success ms-2">
+                            Your Review
+                        </span>
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <p class="text-muted">
+                    No attendee reviews are available yet.
+                </p>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

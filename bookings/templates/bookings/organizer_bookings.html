@@ -1,0 +1,168 @@
+
+{% extends 'events/base.html' %}
+
+{% block title %}Manage Bookings | EventSphere{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="mb-4">
+        <h1 class="fw-bold">Manage Event Bookings</h1>
+        <p class="text-muted">
+            View attendees and manage bookings for your events.
+        </p>
+    </div>
+
+    {% if bookings %}
+
+        <div class="row g-4">
+
+            {% for booking in bookings %}
+
+                <div class="col-lg-6">
+
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                        <div class="card-body p-4">
+
+                            <span class="badge bg-primary mb-3">
+                                {{ booking.event.category.name }}
+                            </span>
+
+                            <h4 class="fw-bold">
+                                {{ booking.event.title }}
+                            </h4>
+
+                            <hr>
+
+                            <h6 class="fw-bold mb-3">Attendee Information</h6>
+
+                            <p>
+                                <strong>Name:</strong>
+                                {{ booking.attendee.get_full_name|default:booking.attendee.username }}
+                            </p>
+
+                            <p>
+                                <strong>Username:</strong>
+                                {{ booking.attendee.username }}
+                            </p>
+
+                            <p>
+                                <strong>Email:</strong>
+                                {{ booking.attendee.email|default:"Not provided" }}
+                            </p>
+
+                            <hr>
+
+                            <h6 class="fw-bold mb-3">Booking Information</h6>
+
+                            <p>
+                                <strong>Booking Reference:</strong><br>
+                                <small>{{ booking.booking_reference }}</small>
+                            </p>
+
+                            <p>
+                                <strong>Tickets:</strong>
+                                {{ booking.ticket_quantity }}
+                            </p>
+
+                            <p>
+                                <strong>Total Amount:</strong>
+                                <span class="text-primary fw-bold">
+                                    ₹{{ booking.total_amount }}
+                                </span>
+                            </p>
+
+                            <p>
+                                <strong>Booked On:</strong>
+                                {{ booking.booked_at|date:"d M Y, h:i A" }}
+                            </p>
+
+                            <p>
+                                <strong>Booking Status:</strong>
+
+                                {% if booking.booking_status == 'confirmed' %}
+                                    <span class="badge bg-success">Confirmed</span>
+
+                                {% elif booking.booking_status == 'cancelled' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+
+                                {% elif booking.booking_status == 'rejected' %}
+                                    <span class="badge bg-secondary">Rejected</span>
+
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            </p>
+
+                            <p>
+                                <strong>Payment Status:</strong>
+                                {{ booking.get_payment_status_display }}
+                            </p>
+
+                            {% if booking.booking_status == 'pending' %}
+
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+
+                                    <form method="POST"
+                                          action="{% url 'bookings:update_booking_status' booking.booking_reference 'confirmed' %}">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-success">
+                                            Confirm Booking
+                                        </button>
+
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{% url 'bookings:update_booking_status' booking.booking_reference 'rejected' %}"
+                                          onsubmit="return confirm('Are you sure you want to reject this booking?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-outline-danger">
+                                            Reject Booking
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+
+            <h3 class="fw-bold">No Bookings Yet</h3>
+
+            <p class="text-muted">
+                Nobody has booked tickets for your events yet.
+            </p>
+
+            <a href="{% url 'events:my_events' %}"
+               class="btn btn-primary rounded-pill px-4">
+                View My Events
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
